@@ -1,0 +1,119 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #000000;
+    margin: 0; padding: 20px;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh;
+  }
+  .game {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 12px #999;
+    max-width: 900px;
+    width: 100%;
+  }
+  h1 {
+    margin-top: 0;
+    text-align: center;
+  }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(14, 50px);
+    grid-gap: 5px;
+    margin-bottom: 20px;
+    justify-content: center;
+  }
+  .cell {
+    width: 50px; height: 50px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #eee;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    font-size: 14px;
+    font-weight: bold;
+    user-select: none;
+  }
+  .special {
+    background: #ffd54f;
+  }
+  .player-piece {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    position: absolute;
+    top: 10px; left: 10px;
+    color: white;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    box-shadow: 0 0 4px #444;
+  }
+  .Rosa { background: #e704c1; }
+  .Azul { background: #0626d6; }
+  .Verde { background: #0ae0c7; }
+  .Laranja { background: #f3740d; color: #333; }
+  .controls {
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  #dice {
+    font-size: 48px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  button {
+    background: #2a9d8f;
+    border: none;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button:hover:not(:disabled) {
+    background: #237a78;
+  }
+  button:disabled {
+    background: #ccc;
+    cursor: default;
+  }
+  #status {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 10px;
+    min-height: 24px;
+  }
+  #questionBox {
+    background: #f9f9f9;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    padding: 15px;
+    margin-top: 15px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #questionBox h3 {
+    margin-top: 0;
+  }
+  .answers button {
+    display: block;
+    margin: 8px 0;
+    padding: 8px 12px;
+    width: 100%;
+    border-radius: 4px;
+    border: 1px solid #ffffff;
+    background: rgb(0, 0, 0);
+    cursor: pointer;
+    font-size: 14px;
+    text-align: left;
+  }
+  .answers button:hover {
+    background: #888888;
+  }

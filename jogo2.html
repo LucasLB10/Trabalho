@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jogo de Tabuleiro com Perguntas sobre o Brasil</title>
+<link rel="stylesheet" href="jogo2.css">
+</head>
+<body>
+<div class="game">
+  <h1>Jogo de perguntas aleatórias para trabalho!!!!!!</h1>
+  <div class="controls">
+    <label for="players">Jogadores:</label>
+    <select id="players">
+      <option value="2">2 jogadores</option>
+      <option value="3">3 jogadores</option>
+      <option value="4" selected>4 jogadores</option>
+    </select>
+    <button id="startBtn">Iniciar Jogo</button>
+  </div>
+  <div id="board"></div>
+  <div class="controls">
+    <div id="dice">-</div>
+    <button id="rollBtn" disabled>Rolar Dado</button>
+  </div>
+  <div id="status"></div>
+
+  <div id="questionBox" style="display:none;">
+    <h3 id="questionText"></h3>
+    <div class="answers"></div>
+  </div>
+</div>
+
+<script>
+  const colors = ['Rosa', 'Azul', 'Verde', 'Laranja'];
+  const boardSize = 70;
+  let playersCount = 4;
+  let positions = [];
+  let currentPlayer = 0;
+  let diceValue = 0;
+  let gameStarted = false;
+  let winner = null;
+  let waitingForAnswer = false;
+
+  // Perguntas sobre o Brasil (multipla escolha)
+  const questions = [
+    {
+      question: "Qual a quinta a maior bilheteria dos cinema?",
+      options: ["Homem aranha longe de casa", "Avatar", "Vingadores: ultimato", "Star Wars: O Despertar da Força"],
+      answer: 3
+    },
+    {
+      question: "Quanto é 5% de 100?",
+      options: ["5", "10", "3", "6"],
+      answer: 0
+    },
+    {
+      question: "Quem foi o primeiro presidente do Brasil?",
+      options: ["Getúlio Vargas", "Deodoro da Fonseca", "Juscelino Kubitschek", "Pedro II"],
+      answer: 1
+    },
+    {
+      question: "Qual a data de lançamento do jogo chamado 'BomberMan'",
+      options: ["1991", "1989", "1998", "1983"],
+      answer: 2
+    },
+    {
+      question: " Qual o nome do boss final de Resident evil 4?",
+      options: ["Salazar", "jetski!", "Slader", "U-3"],
+      answer: 1
+    },
+    {
+      question: "O jogo chamado 'Top Gear' ele é um jogo de?",
+      options: ["Corrida", "Estratégia", "Tiro", "RPG"],
+      answer: 0
+    },
+    {
+      question: "Qual é o principal ingrediente do prato 'feijoada'?",
+      options: ["Arroz", "Feijão preto", "Carne de porco", "Farinha"],
+      answer: 1
+    },
+    {
+      question: "Qual o nome do personagem principal de Hollow knight?",
+      options: ["Hollow", "Pablo", "Gustavo", "Vessel"],
+      answer: 3
+    },
+    {
+      question: "Z = 2-xi / 1+2xi",
+      options: ["4,2", "Não sei", "7", "1"],
+      answer: 1
+    },
+    {
+      question: "Em qual versão do minecraft o cobre ganhou utilidade?",
+      options: ["1.20", "1.21", "1.19", "1.22"],
+      answer: 3
+    },
+    {
+      question: "Qual o nome do ouriço verde de Sonic?",
+      options: ["Metal sonic", "Blaze", "Silver", "Scourge"],
+      answer: 3
+    },
+    {
+      question: "Qual o jogo mais jogado da historia?",
+      options: ["Minecraf", "Grand Theft Auto V", "Wii Sports", "PUBG Battlegrounds"],
+      answer: 3
+    },
+    {
+      question: "Vasco ganhou de quantos do santos de Neymar?",
+      options: ["Metal sonic", "10x9", "1x2", "0x6"],
+      answer: 3
+    },
+    {
+    question: "Qual o nome do seu personagem em 'Fallout New Vegas'?",
+      options: ["Courier six", "The lost one", "Zapper", "Vault Boy"],
+      answer: 0
+    },
+    {
+      question: "Qual o nome do ouriço verde de Sonic?",
+      options: ["Metal sonic", "Blaze", "Silver", "Scourge"],
+      answer: 3
+    },
+  ];
+
+  const boardEl = document.getElementById('board');
+  const diceEl = document.getElementById('dice');
+  const rollBtn = document.getElementById('rollBtn');
+  const statusEl = document.getElementById('status');
+  const playersSel = document.getElementById('players');
+  const startBtn = document.getElementById('startBtn');
+  const questionBox = document.getElementById('questionBox');
+  const questionText = document.getElementById('questionText');
+  const answersDiv = questionBox.querySelector('.answers');
+
+  function createBoard() {
+    boardEl.innerHTML = '';
+    boardEl.style.gridTemplateColumns = 'repeat(14, 50px)';
+    for(let i=0; i < boardSize; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+      cell.dataset.index = i;
+      cell.textContent = i;
+      if ((i+1) % 5 === 0) {
+        cell.classList.add('special'); // casas de pergunta
+      }
+      boardEl.appendChild(cell);
+    }
+  }
+
+  function updateBoard() {
+    // limpar peças antigas
+    document.querySelectorAll('.player-piece').forEach(e => e.remove());
+
+    // colocar peças nas casas
+    for(let i=0; i < playersCount; i++) {
+      const pos = positions[i];
+      if (pos >= 0) {
+        const cell = boardEl.querySelector(`.cell[data-index="${pos}"]`);
+        if(cell){
+          const piece = document.createElement('div');
+          piece.classList.add('player-piece', colors[i]);
+          piece.textContent = (i+1);
+          cell.appendChild(piece);
+        }
+      }
+    }
+  }
+
+  function startGame() {
+    playersCount = Number(playersSel.value);
+    positions = Array(playersCount).fill(0);
+    currentPlayer = 0;
+    diceValue = 0;
+    winner = null;
+    gameStarted = true;
+    waitingForAnswer = false;
+    diceEl.textContent = '-';
+    rollBtn.disabled = false;
+    statusEl.textContent = `Vez do Jogador ${currentPlayer+1} (${colors[currentPlayer]})`;
+    questionBox.style.display = 'none';
+    createBoard();
+    updateBoard();
+  }
+
+  function rollDice() {
+    if(!gameStarted || winner !== null || waitingForAnswer) return;
+    diceValue = Math.floor(Math.random()*6) + 1;
+    diceEl.textContent = diceValue;
+    movePlayer();
+  }
+
+  function movePlayer() {
+    let newPos = positions[currentPlayer] + diceValue;
+    if(newPos >= boardSize -1){
+      positions[currentPlayer] = boardSize -1;
+      updateBoard();
+      winner = currentPlayer;
+      statusEl.textContent = `Jogador ${currentPlayer+1} venceu o jogo! Parabéns! 🎉`;
+      rollBtn.disabled = true;
+      gameStarted = false;
+      return;
+    }
+    if(newPos < boardSize){
+      positions[currentPlayer] = newPos;
+      updateBoard();
+    }
+
+    // Verifica se caiu numa casa de pergunta
+    if ((positions[currentPlayer] + 1) % 5 === 0) {
+      askQuestion();
+    } else {
+      nextTurn();
+    }
+  }
+
+  function askQuestion() {
+    waitingForAnswer = true;
+    rollBtn.disabled = true;
+    const q = questions[Math.floor(Math.random()*questions.length)];
+    questionText.textContent = q.question;
+    answersDiv.innerHTML = '';
+    q.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.onclick = () => answerQuestion(idx === q.answer);
+      answersDiv.appendChild(btn);
+    });
+    questionBox.style.display = 'block';
+    statusEl.textContent = `Jogador ${currentPlayer+1}, responda a pergunta para continuar!`;
+  }
+
+  function answerQuestion(correct) {
+    questionBox.style.display = 'none';
+    waitingForAnswer = false;
+
+    if(correct) {
+      statusEl.textContent = `Resposta correta! Jogador ${currentPlayer+1} continua.`;
+      rollBtn.disabled = false;
+      // jogador joga normalmente na próxima vez, só passa o turno
+      nextTurn();
+    } else {
+      statusEl.textContent = `Resposta errada! Jogador ${currentPlayer+1} perde a vez.`;
+      rollBtn.disabled = false;
+      // perde a vez
+      nextTurn(true);
+    }
+  }
+
+  function nextTurn(skipped = false) {
+    if(skipped) {
+      // pula o jogador atual (perdeu a vez)
+      currentPlayer = (currentPlayer + 1) % playersCount;
+    } else {
+      // só passa o turno se o jogador não tirou 6 no dado
+      if(diceValue !== 6) {
+        currentPlayer = (currentPlayer + 1) % playersCount;
+      } else {
+        statusEl.textContent += " Jogador tirou 6 e joga novamente!";
+        return; // joga novamente
+      }
+    }
+    if(!winner)
+      statusEl.textContent = `Vez do Jogador ${currentPlayer+1} (${colors[currentPlayer]})`;
+  }
+
+  startBtn.addEventListener('click', () => {
+    startGame();
+  });
+
+  rollBtn.addEventListener('click', () => {
+    rollDice();
+  });
+
+  createBoard();
+</script>
+</body>
+</html>
